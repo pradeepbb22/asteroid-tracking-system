@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Asteroid Tracking &amp; Alert System</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 380px;
+      padding: 16px;
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-logo h1 {
+      font-size: 1.4rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .login-logo p {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 4px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .login-card h2 {
+      font-size: 1rem;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+
+    .login-card .form-group {
+      margin-bottom: 14px;
+    }
+
+    .login-card button[type="submit"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    #loginMsg {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .hint-box {
+      margin-top: 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .hint-box strong { color: var(--accent); }
+
+    footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+
+  <div class="login-logo">
+    <h1>&#9651; Asteroid Tracking &amp; Alert System</h1>
+    <p>B.E. Software Design — UML Academic Project</p>
+  </div>
+
+  <div class="login-card">
+    <h2>&#128274; User Login</h2>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" autocomplete="username"
+               placeholder="Enter username" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password"
+               placeholder="Enter password" required />
+      </div>
+      <button type="submit" id="loginBtn">Login</button>
+    </form>
+
+    <div id="loginMsg"></div>
+
+    <div class="hint-box">
+      <strong>Demo credentials</strong><br />
+      Username: <code>admin</code> &nbsp;|&nbsp; Password: <code>admin123</code><br />
+      Username: <code>analyst</code> &nbsp;|&nbsp; Password: <code>space456</code>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Asteroid Tracking &amp; Alert System &mdash; UML Academic Project &mdash; Java + HTML/CSS/JS</p>
+</footer>
+
+<script>
+  // If already logged in, go straight to dashboard
+  if (sessionStorage.getItem('atas_user')) {
+    window.location.href = '/';
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const msg = document.getElementById('loginMsg');
+
+    btn.textContent = 'Logging in…';
+    btn.disabled = true;
+    msg.innerHTML = '';
+
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        // Store session info (no real secret — educational demo only)
+        sessionStorage.setItem('atas_user', JSON.stringify({
+          username: data.username,
+          userId:   data.userId,
+          role:     data.role,
+          token:    data.token
+        }));
+        msg.innerHTML = '<span class="msg-ok">Login successful! Redirecting…</span>';
+        setTimeout(() => { window.location.href = '/'; }, 600);
+      } else {
+        msg.innerHTML = '<span class="msg-err">' +
+          (data.error || 'Invalid username or password.') + '</span>';
+        btn.textContent = 'Login';
+        btn.disabled = false;
+      }
+    } catch (err) {
+      msg.innerHTML = '<span class="msg-err">Network error: ' + err.message + '</span>';
+      btn.textContent = 'Login';
+      btn.disabled = false;
+    }
+  }
+
+  // Allow Enter key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      const form = document.getElementById('loginForm');
+      if (form) form.requestSubmit();
+    }
+  });
+</script>
+</body>
+</html>

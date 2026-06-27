@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asteroid Tracking &amp; Alert System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+<header>
+  <div class="header-content">
+    <h1>&#9651; Asteroid Tracking &amp; Alert System</h1>
+    <span class="subtitle">B.E. Software Design — UML Academic Project</span>
+  </div>
+  <div class="header-user">
+    <span id="userLabel">&#128100; …</span>
+    <button class="btn-secondary" id="logoutBtn" onclick="logout()"
+            style="margin-left:10px;padding:4px 12px;font-size:0.78rem;">
+      Logout
+    </button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════ MAIN ═════════════════════════════════ -->
+<main>
+
+  <!-- ── Stats Bar ── -->
+  <section class="stats-bar" id="statsBar">
+    <div class="stat-card" id="statTotal">
+      <span class="stat-number" id="totalCount">–</span>
+      <span class="stat-label">Total Asteroids</span>
+    </div>
+    <div class="stat-card critical" id="statCritical">
+      <span class="stat-number" id="criticalCount">–</span>
+      <span class="stat-label">Critical</span>
+    </div>
+    <div class="stat-card high" id="statHigh">
+      <span class="stat-number" id="highCount">–</span>
+      <span class="stat-label">High Risk</span>
+    </div>
+    <div class="stat-card medium" id="statMedium">
+      <span class="stat-number" id="mediumCount">–</span>
+      <span class="stat-label">Medium Risk</span>
+    </div>
+    <div class="stat-card low" id="statLow">
+      <span class="stat-number" id="lowCount">–</span>
+      <span class="stat-label">Low Risk</span>
+    </div>
+  </section>
+
+  <!-- ── Two-column layout ── -->
+  <div class="grid-layout">
+
+    <!-- ═══ LEFT COLUMN ═══ -->
+    <div class="left-col">
+
+      <!-- Search Bar -->
+      <section class="card">
+        <h2>&#128269; Search Asteroid</h2>
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="Enter asteroid name…" />
+          <button onclick="searchAsteroid()">Search</button>
+          <button class="btn-secondary" onclick="loadAsteroids()">Clear</button>
+        </div>
+        <div id="searchResult"></div>
+      </section>
+
+      <!-- Asteroid List -->
+      <section class="card">
+        <div class="section-header">
+          <h2>&#127769; Tracked Asteroids</h2>
+          <button id="addAsteroidBtn" onclick="showAddForm()">+ Add Asteroid</button>
+        </div>
+        <!-- Shown only for analyst (read-only) users -->
+        <div id="analystNotice" style="display:none;margin-bottom:10px;">
+          <span style="font-size:0.8rem;color:var(--medium);background:#302818;
+                       border:1px solid var(--medium);border-radius:6px;
+                       padding:5px 12px;display:inline-block;">
+            &#128274; Read-only access &mdash; contact an admin to make changes.
+          </span>
+        </div>
+        <div id="asteroidList" class="table-wrapper">
+          <p class="placeholder">Loading asteroids…</p>
+        </div>
+      </section>
+
+    </div><!-- /left-col -->
+
+    <!-- ═══ RIGHT COLUMN ═══ -->
+    <div class="right-col">
+
+      <!-- Add / Edit Form -->
+      <section class="card" id="formCard">
+        <h2 id="formTitle">&#10010; Add New Asteroid</h2>
+        <form id="asteroidForm" onsubmit="submitForm(event)">
+          <input type="hidden" id="editId" />
+
+          <div class="form-group">
+            <label for="fName">Name</label>
+            <input type="text" id="fName" required placeholder="e.g. Apophis" />
+          </div>
+          <div class="form-group">
+            <label for="fDiameter">Diameter (km)</label>
+            <input type="number" id="fDiameter" required step="any" min="0"
+                   placeholder="e.g. 325" />
+          </div>
+          <div class="form-group">
+            <label for="fVelocity">Velocity (km/s)</label>
+            <input type="number" id="fVelocity" required step="any" min="0"
+                   placeholder="e.g. 7.42" />
+          </div>
+          <div class="form-group">
+            <label for="fDistance">Distance from Earth (km)</label>
+            <input type="number" id="fDistance" required step="any" min="0"
+                   placeholder="e.g. 37600000" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submitBtn">Add Asteroid</button>
+            <button type="button" class="btn-secondary" onclick="resetForm()">Cancel</button>
+          </div>
+        </form>
+        <div id="formMsg"></div>
+      </section>
+
+      <!-- Alert History -->
+      <section class="card">
+        <div class="section-header">
+          <h2>&#128680; Alert History</h2>
+          <button class="btn-secondary" onclick="loadAlerts()">&#8635; Refresh</button>
+        </div>
+        <div id="alertList">
+          <p class="placeholder">Loading alerts…</p>
+        </div>
+      </section>
+
+    </div><!-- /right-col -->
+
+  </div><!-- /grid-layout -->
+
+</main>
+
+<!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+<footer>
+  <p>Asteroid Tracking &amp; Alert System &mdash; UML Academic Project &mdash; Java + HTML/CSS/JS</p>
+</footer>
+
+<!-- ═══════════════════════════════ MODAL ════════════════════════════════ -->
+<div id="modal" class="modal-overlay" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 id="modalTitle">Asteroid Details</h3>
+    <div id="modalBody"></div>
+    <button class="btn-secondary" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
